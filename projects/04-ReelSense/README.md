@@ -144,7 +144,7 @@ A new user can also be introduced by providing personal movie ratings, which are
 ├── utils.py
 ├── requirements.txt
 ├── README.md
-└── [Project Notebook]
+└── ReelSense.ipynb
 ```
 
 ## Getting Started
