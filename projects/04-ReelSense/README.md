@@ -41,25 +41,40 @@ The model learns three sets of parameters:
 
 The predicted rating for movie \(i\) by user \(j\) is calculated as:
 
-$$
-\hat{y}^{(i,j)} =
-\mathbf{w}^{(j)} \cdot \mathbf{x}^{(i)} + b^{(j)}
-$$
+### Prediction Formula
+
+The model predicts a user's rating for a movie using the dot product of the learned user and movie vectors, plus a user-specific bias:
+
+```text
+Predicted Rating = (User Preference Vector · Movie Feature Vector) + User Bias
+```
+
+Mathematically:
+
+```text
+ŷ(i,j) = w(j) · x(i) + b(j)
+```
 
 Where:
 
-- \(\mathbf{x}^{(i)}\) represents the latent feature vector for movie \(i\).
-- \(\mathbf{w}^{(j)}\) represents the preference vector for user \(j\).
-- \(b^{(j)}\) represents the bias associated with user \(j\).
+- **x(i):** The latent feature vector representing movie *i*.
+- **w(j):** The latent preference vector representing user *j*.
+- **b(j):** The user-specific bias accounting for individual rating tendencies.
+- **ŷ(i,j):** The predicted rating for movie *i* by user *j*.
+
+### Model Optimization
 
 The model learns these parameters by minimizing a regularized cost function:
 
-$$
-J =
-\text{Prediction Error}
-+
-\text{Regularization}
-$$
+```text
+Total Cost = Prediction Error + Regularization Penalty
+```
+
+The prediction error measures the difference between actual and predicted ratings for movies users have rated.
+
+The regularization penalty discourages excessively large values in the learned user and movie parameter matrices, helping the model generalize better to unrated movies.
+
+The optimization process minimizes the total cost to learn user and movie representations that produce accurate rating predictions.
 
 The prediction error measures the difference between actual and predicted ratings for observed user-movie interactions. Regularization penalizes excessively large user and movie parameter values.
 
