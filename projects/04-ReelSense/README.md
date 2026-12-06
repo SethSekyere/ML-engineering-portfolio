@@ -252,10 +252,5 @@ Potential future enhancements include:
 
 **Seth Sekyere**
 
-Machine Learning Engineering | Python | TensorFlow | MLOps
-
-GitHub: [SethSekyere](https://github.com/SethSekyere)
-
----
 
 *ReelSense is part of my ongoing Machine Learning Engineering portfolio, where I explore practical machine learning implementations, model development, optimization, and engineering best practices.*
