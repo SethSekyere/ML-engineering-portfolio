@@ -63,45 +63,47 @@ def load_data():
 
 
 
+
 def pprint_train(x_train, features, vs, u_s, maxcount=5, user=True):
-    """ Prints user_train or item_train nicely """
+    """
+    Display a sample of user or movie training features as an HTML table.
+    """
+
     if user:
-        flist = [".0f", ".0f", ".1f",
-                 ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f", ".1f"]
+        flist = [".0f", ".0f", ".1f"] + [".1f"] * (len(features) - vs)
     else:
-        flist = [".0f", ".0f", ".1f", 
-                 ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f", ".0f"]
+        flist = [".0f", ".0f", ".1f"] + [".0f"] * (len(features) - vs)
 
-    head = features[:vs]
-    if vs < u_s: print("error, vector start {vs} should be greater then user start {u_s}")
-    for i in range(u_s):
-        head[i] = "[" + head[i] + "]"
-    genres = features[vs:]
-    hdr = head + genres
-    disp = [split_str(hdr, 5)]
-    count = 0
-    for i in range(0, x_train.shape[0]):
-        if count == maxcount: break
-        count += 1
-        disp.append([x_train[i, 0].astype(int),
-                     x_train[i, 1].astype(int),
-                     x_train[i, 2].astype(float),
-                     *x_train[i, 3:].astype(float)
-                    ])
-    table = tabulate.tabulate(disp, tablefmt='html', headers="firstrow", floatfmt=flist, numalign='center')
-    return table
+    # Separate metadata columns from model input features.
+    head = features[:vs].copy()
+    for i in range(min(u_s, len(head))):
+        head[i] = f"[{head[i]}]"
+
+    # Preserve complete feature names.
+    hdr = head + features[vs:]
+
+    # Build the table rows.
+    disp = [hdr]
+
+    for i in range(min(maxcount, x_train.shape[0])):
+        disp.append([
+            int(x_train[i, 0]),
+            int(x_train[i, 1]),
+            float(x_train[i, 2]),
+            *x_train[i, 3:].astype(float)
+        ])
+
+    return tabulate.tabulate(
+        disp,
+        tablefmt="html",
+        headers="firstrow",
+        floatfmt=flist,
+        numalign="center"
+    )
 
 
-def split_str(ifeatures, smax):
-    ''' split the feature name strings to tables fit '''
-    ofeatures = []
-    for s in ifeatures:
-        if not ' ' in s:  # skip string that already have a space
-            if len(s) > smax:
-                mid = int(len(s)/2)
-                s = s[:mid] + " " + s[mid:]
-        ofeatures.append(s)
-    return ofeatures
+
+
     
 
 def print_pred_movies(y_p, item, movie_dict, maxcount=10):
