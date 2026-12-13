@@ -129,52 +129,84 @@ def gen_user_vecs(user_vec, num_items):
     user_vecs = np.tile(user_vec, (num_items, 1))
     return user_vecs
 
-# predict on  everything, filter on print/use
+
+
+
+
 def predict_uservec(user_vecs, item_vecs, model, u_s, i_s, scaler):
-    """ given a scaled user vector, does the prediction on all movies in scaled print_item_vecs returns
-        an array predictions sorted by predicted rating,
-        arrays of user and item, sorted by predicted rating sorting index
     """
-    y_p = model.predict([user_vecs[:, u_s:], item_vecs[:, i_s:]])
+    Predict ratings for all movies for a given user.
+
+    Returns predictions and corresponding user and movie vectors,
+    sorted by predicted rating in descending order.
+    """
+
+    # Predict ratings for all movies.
+    y_p = model.predict(
+        [user_vecs[:, u_s:], item_vecs[:, i_s:]],
+        verbose=0
+    )
+
+    # Convert predictions back to the original rating scale.
     y_pu = scaler.inverse_transform(y_p)
 
-    if np.any(y_pu < 0):
-        print("Error, expected all positive predictions")
-    sorted_index = np.argsort(-y_pu, axis=0).reshape(-1).tolist()  #negate to get largest rating first
-    sorted_ypu   = y_pu[sorted_index]
+    # Sort predictions from highest to lowest.
+    sorted_index = np.argsort(-y_pu[:, 0])
+
+    sorted_ypu = y_pu[sorted_index]
     sorted_items = item_vecs[sorted_index]
-    sorted_user  = user_vecs[sorted_index]
-    return(sorted_index, sorted_ypu, sorted_items, sorted_user)
+    sorted_user = user_vecs[sorted_index]
+
+    return sorted_index, sorted_ypu, sorted_items, sorted_user
+
+
+
+
+
+
+
                 
 def get_user_vecs(user_id, user_train, item_vecs, user_to_genre):
-    """ given a user_id, return:
-        user train/predict matrix to match the size of item_vecs
-        y vector with ratings for all rated movies and 0 for others of size item_vecs """
+    """
+    Retrieve an existing user's feature vector and actual movie ratings.
 
-    if not user_id in user_to_genre:
-        print("error: unknown user id")
-        return None
-    else:
-        user_vec_found = False
-        for i in range(len(user_train)):
-            if user_train[i, 0] == user_id:
-                user_vec = user_train[i]
-                user_vec_found = True
-                break
-        if not user_vec_found:
-            print("error in get_user_vecs, did not find uid in user_train")
-        num_items = len(item_vecs)
-        user_vecs = np.tile(user_vec, (num_items, 1))
+    Returns:
+        user_vecs: User feature vector replicated for every movie.
+        y: Actual ratings for each movie, with 0 for unrated movies.
+    """
 
-        y = np.zeros(num_items)
-        for i in range(num_items):  # walk through movies in item_vecs and get the movies, see if user has rated them
-            movie_id = item_vecs[i, 0]
-            if movie_id in user_to_genre[user_id]['movies']:
-                rating = user_to_genre[user_id]['movies'][movie_id]
-            else:
-                rating = 0
-            y[i] = rating
-    return(user_vecs, y)
+    # Validate the user ID.
+    if user_id not in user_to_genre:
+        raise ValueError(f"Unknown user ID: {user_id}")
+
+    # Locate the user's feature vector in the training data.
+    user_indices = np.where(user_train[:, 0] == user_id)[0]
+
+    if len(user_indices) == 0:
+        raise ValueError(
+            f"User ID {user_id} was not found in the training data."
+        )
+
+    user_vec = user_train[user_indices[0]]
+
+    # Replicate the user vector for every movie.
+    num_items = len(item_vecs)
+    user_vecs = np.tile(user_vec, (num_items, 1))
+
+    # Retrieve the user's actual ratings.
+    user_movies = user_to_genre[user_id]["movies"]
+
+    y = np.array([
+        user_movies.get(movie_id, 0.0)
+        for movie_id in item_vecs[:, 0]
+    ])
+
+    return user_vecs, y
+
+
+
+
+
 
 def get_item_genres(item_gvec, genre_features):
     ''' takes in the item's genre vector and list of genre names
