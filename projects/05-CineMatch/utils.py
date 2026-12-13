@@ -1,4 +1,4 @@
-""" Utilities for RecSysNN assigment """
+from pathlib import Path
 from collections import defaultdict
 import csv
 import numpy as np
@@ -8,35 +8,60 @@ import tabulate
 
 
 def load_data():
-    ''' called to load preprepared data for the lab '''
-    item_train = genfromtxt('./data/content_item_train.csv', delimiter=',')
-    user_train = genfromtxt('./data/content_user_train.csv', delimiter=',')
-    y_train    = genfromtxt('./data/content_y_train.csv', delimiter=',')
-    with open('./data/content_item_train_header.txt', newline='') as f:    #csv reader handles quoted strings better
+    """
+    Load the prepared training data and supporting metadata
+    for the CineMatch recommendation model.
+    """
+
+    # Resolve the data directory relative to this utility module.
+    DATA_DIR = Path(__file__).resolve().parent / "data"
+
+    # Load training data.
+    item_train = genfromtxt(DATA_DIR / "content_item_train.csv", delimiter=',')
+    user_train = genfromtxt(DATA_DIR / "content_user_train.csv", delimiter=',')
+    y_train = genfromtxt(DATA_DIR / "content_y_train.csv", delimiter=',')
+
+    # Load feature headers.
+    with open(DATA_DIR / "content_item_train_header.txt", newline='') as f:
         item_features = list(csv.reader(f))[0]
-    with open('./data/content_user_train_header.txt', newline='') as f:
+
+    with open(DATA_DIR / "content_user_train_header.txt", newline='') as f:
         user_features = list(csv.reader(f))[0]
-    item_vecs = genfromtxt('./data/content_item_vecs.csv', delimiter=',')
 
+    # Load movie feature vectors.
+    item_vecs = genfromtxt(DATA_DIR / "content_item_vecs.csv", delimiter=',')
+
+    # Load movie metadata.
     movie_dict = defaultdict(dict)
-    count = 0
-#    with open('./data/movies.csv', newline='') as csvfile:
-    with open('./data/content_movie_list.csv', newline='') as csvfile:
-        reader = csv.reader(csvfile, delimiter=',', quotechar='"')
-        for line in reader:
-            if count == 0:
-                count += 1  #skip header
-                #print(line) print
-            else:
-                count += 1
-                movie_id = int(line[0])
-                movie_dict[movie_id]["title"] = line[1]
-                movie_dict[movie_id]["genres"] = line[2]
 
-    with open('./data/content_user_to_genre.pickle', 'rb') as f:
+    with open(DATA_DIR / "content_movie_list.csv", newline='') as csvfile:
+        reader = csv.reader(csvfile, delimiter=',', quotechar='"')
+
+        next(reader, None)  # Skip header.
+
+        for line in reader:
+            movie_id = int(line[0])
+            movie_dict[movie_id]["title"] = line[1]
+            movie_dict[movie_id]["genres"] = line[2]
+
+    # Load user-to-genre mappings.
+    with open(DATA_DIR / "content_user_to_genre.pickle", 'rb') as f:
         user_to_genre = pickle.load(f)
 
-    return(item_train, user_train, y_train, item_features, user_features, item_vecs, movie_dict, user_to_genre)
+    return (
+        item_train,
+        user_train,
+        y_train,
+        item_features,
+        user_features,
+        item_vecs,
+        movie_dict,
+        user_to_genre
+    )
+
+
+
+
 
 def pprint_train(x_train, features, vs, u_s, maxcount=5, user=True):
     """ Prints user_train or item_train nicely """
