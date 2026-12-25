@@ -1,0 +1,14 @@
+# Deep Learning
+tensorflow>=2.10,<2.16
+
+# Reinforcement Learning Environment
+gym[box2d]==0.24.0
+
+# Numerical Computing
+numpy<2.0
+
+# Image Processing and Visualization
+Pillow
+imageio
+pyvirtualdisplay
+matplotlib
