@@ -92,8 +92,7 @@ Generates 32-dimensional movie embeddings and calculates pairwise squared Euclid
 │   └── ...
 │
 │
-├── notebooks/
-│   └── CineMatch.ipynb
+├── CineMatch.ipynb
 │
 ├── utils.py
 ├── requirements.txt
