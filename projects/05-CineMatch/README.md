@@ -91,8 +91,6 @@ Generates 32-dimensional movie embeddings and calculates pairwise squared Euclid
 │   ├── content_movie_list.csv
 │   └── ...
 │
-├── images/
-│   └── RecSysNN.png
 │
 ├── notebooks/
 │   └── CineMatch.ipynb
