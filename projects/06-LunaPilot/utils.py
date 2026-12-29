@@ -30,61 +30,68 @@ random.seed(SEED)
 # Experience replay
 # ---------------------------------------------------------------------
 
+
+
 def get_experiences(memory_buffer):
     """
-    Sample a minibatch of experiences from the replay buffer.
+    Sample a mini-batch of experiences from the replay buffer.
 
     Each experience contains the state, action, reward, next state,
-    and episode termination flag. The sampled values are converted
-    into TensorFlow tensors for use during neural network training.
+    and termination flag. The sampled values are converted into
+    TensorFlow tensors for neural network training.
 
     Args:
         memory_buffer (deque):
-            Replay buffer containing Experience namedtuples with the
-            fields: state, action, reward, next_state, and done.
+            Replay buffer containing Experience namedtuples.
 
     Returns:
         tuple:
-            A tuple containing five TensorFlow tensors:
-            - states: Current states.
-            - actions: Actions selected by the agent.
-            - rewards: Rewards received.
-            - next_states: States observed after taking each action.
-            - done_vals: Episode termination indicators.
-
-            For LunarLander, the state tensors have shape
-            [MINIBATCH_SIZE, 8], while the remaining tensors have
-            shape [MINIBATCH_SIZE].
+            TensorFlow tensors containing states, actions, rewards,
+            next states, and termination flags.
     """
 
-    experiences = random.sample(memory_buffer, k=MINIBATCH_SIZE)
+    # Randomly sample experiences from replay memory.
+    experiences = random.sample(
+        memory_buffer,
+        k=MINIBATCH_SIZE
+    )
 
+    # Convert sampled experiences into TensorFlow tensors.
     states = tf.convert_to_tensor(
-        np.array([experience.state for experience in experiences]),
+        np.array([e.state for e in experiences]),
         dtype=tf.float32
     )
 
     actions = tf.convert_to_tensor(
-        np.array([experience.action for experience in experiences]),
-        dtype=tf.float32
+        np.array([e.action for e in experiences]),
+        dtype=tf.int32
     )
 
     rewards = tf.convert_to_tensor(
-        np.array([experience.reward for experience in experiences]),
+        np.array([e.reward for e in experiences]),
         dtype=tf.float32
     )
 
     next_states = tf.convert_to_tensor(
-        np.array([experience.next_state for experience in experiences]),
+        np.array([e.next_state for e in experiences]),
         dtype=tf.float32
     )
 
-    done_vals = tf.convert_to_tensor(
-        np.array([experience.done for experience in experiences]),
+    terminated_vals = tf.convert_to_tensor(
+        np.array([e.terminated for e in experiences]),
         dtype=tf.float32
     )
 
-    return states, actions, rewards, next_states, done_vals
+    return (
+        states,
+        actions,
+        rewards,
+        next_states,
+        terminated_vals
+    )
+
+
+
 
 
 def check_update_conditions(t, num_steps_upd, memory_buffer):
@@ -467,9 +474,11 @@ def embed_mp4(filename):
     return IPython.display.HTML(video_tag)
 
 
+
+
 def create_video(filename, env, q_network, fps=30):
     """
-    Record the trained agent interacting with a Gym environment.
+    Record the trained agent interacting with the Gymnasium environment.
 
     The agent follows a greedy policy, selecting the action with
     the highest predicted Q-value at each time step. Rendered
@@ -477,33 +486,43 @@ def create_video(filename, env, q_network, fps=30):
 
     Args:
         filename (str):
-            Output video path, including the file extension
-            (for example, "./videos/lunar_lander.mp4").
+            Output video path, including the file extension.
 
         env:
-            Gym environment used for agent interaction.
+            Gymnasium environment initialized with render_mode="rgb_array".
 
         q_network (tf.keras.Model):
-            Trained Q-network used to estimate action values.
+            Trained Q-Network used to estimate action values.
 
         fps (int):
             Frames per second for the output video.
     """
 
     with imageio.get_writer(filename, fps=fps) as video:
-        done = False
-        state = env.reset()
 
-        frame = env.render(mode="rgb_array")
+        # Reset the environment and retrieve the initial observation.
+        state, info = env.reset()
+
+        # Capture the initial environment frame.
+        frame = env.render()
         video.append_data(frame)
 
-        while not done:
+        terminated = False
+        truncated = False
+
+        # Run the trained agent until the episode ends.
+        while not (terminated or truncated):
+
+            # Prepare the state for the Q-Network.
             state_input = np.expand_dims(state, axis=0)
 
+            # Select the action with the highest predicted Q-value.
             q_values = q_network(state_input)
             action = int(np.argmax(q_values.numpy()[0]))
 
-            state, _, done, _ = env.step(action)
+            # Execute the selected action.
+            state, reward, terminated, truncated, info = env.step(action)
 
-            frame = env.render(mode="rgb_array")
+            # Capture and append the resulting environment frame.
+            frame = env.render()
             video.append_data(frame)
