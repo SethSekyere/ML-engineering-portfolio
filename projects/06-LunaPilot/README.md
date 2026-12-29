@@ -214,10 +214,9 @@ This project provides practical experience with:
 
 ## References
 
-1. Mnih, V., et al. (2015). [Human-level control through deep reinforcement learning](https://doi.org/10.1038/nature14236). *Nature, 518*, 529–533.
-2. Mnih, V., et al. (2013). [Playing Atari with Deep Reinforcement Learning](https://arxiv.org/abs/1312.5602). arXiv:1312.5602.
-3. [Gymnasium — Lunar Lander Documentation](https://gymnasium.farama.org/environments/box2d/lunar_lander/).
-4. [TensorFlow Documentation](https://www.tensorflow.org/guide/).
+1. Mnih, V., et al. (2013). [Playing Atari with Deep Reinforcement Learning](https://arxiv.org/abs/1312.5602). arXiv:1312.5602.
+2. [Gymnasium — Lunar Lander Documentation](https://gymnasium.farama.org/environments/box2d/lunar_lander/).
+3. [TensorFlow Documentation](https://www.tensorflow.org/guide/).
 
 ---
 
