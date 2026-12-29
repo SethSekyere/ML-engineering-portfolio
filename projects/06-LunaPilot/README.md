@@ -142,16 +142,11 @@ Training monitors the average reward over the most recent 100 episodes. The trai
 ```text
 06-LunaPilot/
 │
-├── images/
-│   ├── lunar_lander.gif
-│   └── deep_q_algorithm.png
-│
-├── videos/
-│   └── lunapilot_evaluation.mp4
 │
 ├── requirements.txt
+├── README.md
 ├── utils.py
-└── [LunaPilot notebook]
+└── LunaPilot.ipynb
 ```
 
 The notebook contains the environment setup, DQN implementation, training procedure, and agent evaluation. The `utils.py` module provides supporting functions for experience sampling, action selection, target-network updates, training visualization, and video generation.
@@ -232,7 +227,6 @@ This project provides practical experience with:
 
 Machine Learning | MLOps | Deep Learning | Reinforcement Learning
 
-[GitHub](https://github.com/SethSekyere)
 
 ---
 
